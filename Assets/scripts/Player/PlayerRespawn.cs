@@ -8,18 +8,28 @@ public class PlayerRespawn : MonoBehaviour
     [SerializeField] private AudioClip checkpointSound;
     private Transform currentCheckpoint;
     private Health playerHealth;
+    private UIManger uiManager;
    private void Awake()
     {
        playerHealth = GetComponent<Health>(); 
+        uiManager= FindObjectOfType<UIManger>();
     }
 
     // Update is called once per frame
-    private void Respawn()
+    private void CheckRespawn()
     {
-        transform.position = currentCheckpoint.position; //Move player to checkpoint position 
-        playerHealth.Respawn(); //Restore player health and reset animation
-        //mOVE CAMER   TO Check room
-        Camera.main.GetComponent<CameraController>().MoveToNewRoom(currentCheckpoint.parent);
+        if (currentCheckpoint == null)
+        {
+            if (uiManager != null)
+                uiManager.GameOver();
+            return;
+        }
+
+        transform.position = currentCheckpoint.position;
+        playerHealth.Respawn();
+
+        if (Camera.main != null && Camera.main.TryGetComponent<CameraController>(out CameraController cam))
+            cam.MoveToNewRoom(currentCheckpoint.parent);
     }
     //Activate checkPoints 
     private void OnTriggerEnter2D(Collider2D collision)
